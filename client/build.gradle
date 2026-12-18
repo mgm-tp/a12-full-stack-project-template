@@ -115,12 +115,6 @@ tasks.register('createDockerfile', Dockerfile) {
     destFile = layout.buildDirectory.file("Dockerfile")
     def baseImage = "${dockerRegistryForRead}/${dockerClientBaseImage}"
 
-    // NOTE: Apple Silicon users may experience bad performance
-    def osArch = System.getProperty("os.arch").toLowerCase()
-    if (osArch in ['aarch64', 'arm64']) {
-        baseImage = "--platform=linux/amd64 $baseImage"
-    }
-
     from "$baseImage"
     copyFile 'nginx.conf.k8s', '/etc/nginx/nginx.conf'
     copyFile 'nginx.conf.template', '/etc/nginx/nginx.conf.template'

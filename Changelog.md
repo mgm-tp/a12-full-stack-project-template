@@ -1,5 +1,24 @@
 # Changelog
 
+## [202606.3.0]
+### Changed
+- Updated to A12 2026.06-ext3
+- Updated to Spring Boot 4.1.2
+- Added the IntelliJ IDEA and VS Code run configurations `init app start (postgres-in-file, init-data)` and `init app start (local-db, init-data)`
+- Added the user profile (`UaaProfile` of `@com.mgmtp.a12.uaa/uaa-profile-client`) and example user self-service
+
+### Fixed
+- Updated Keycloak to 26.8.3, fixing CVE-2026-114938 (Java4Shell) and CVE-2026-127227
+- Pinned the server base image to Temurin 25.0.5.1 (`eclipse-temurin:25.0.5.1_2-jre-jammy`), fixing CVE-2026-114938
+- Updated the nginx client base image to 1.31.9, fixing CVE-2026-123633 and CVE-2026-123007
+- Removed the deprecated `spring.devtools.livereload.enabled` property from the dev profile (LiveReload stays disabled by default)
+- Now require Gradle 9.9.4 or later, fixing GHSA-586q-8676-p43g
+- Docker images are now built for the host architecture instead of being forced to `linux/amd64` on Apple Silicon and other ARM machines
+- Added the arm64 embedded Postgres (Zonky) binaries to `server/app` and `server/init`, which Data Services does not include
+- Docker Compose `server` and `server-init` now use only the `local-db-env` profile and the Compose `postgres` service
+### Changed
+- `pushImages` now fails on ARM hosts, no to publish arm64-only images
+
 ## [202606.2.0]
 ### Changed
 - Updated to A12 2026.06-ext2

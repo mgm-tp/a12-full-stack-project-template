@@ -32,34 +32,23 @@
 
 import { test as base, expect, type Page, type BrowserContext } from "@playwright/test";
 
-import type { StorageState, TestUsername } from "../types";
-import { getUserStorageState } from "../utils/files";
+import type { TestUsername } from "../types";
+import { getUserAuthStorageStatePath } from "../utils/files";
 
-type WorkerFixtureOptions = {
+type TestFixtures = {
     getPageAs: (userName: TestUsername) => Promise<Page>;
 };
 
-export const test = base.extend<{}, WorkerFixtureOptions>({
+export const test = base.extend<TestFixtures>({
     getPageAs: [
         async ({ browser }, use) => {
-            const storageStates: Map<TestUsername, StorageState> = new Map();
             const contexts: BrowserContext[] = [];
 
-            async function getPageAs(username: TestUsername): Promise<Page> {
-                if (!storageStates.has(username)) {
-                    const storageState = await getUserStorageState(username);
-                    storageStates.set(username, storageState);
-                }
-
-                const context = await browser.newContext({
-                    storageState: storageStates.get(username)
-                });
+            await use(async (username) => {
+                const context = await browser.newContext({ storageState: getUserAuthStorageStatePath(username) });
                 contexts.push(context);
-                const page: Page = await context.newPage();
-                return page;
-            }
-
-            await use(getPageAs);
+                return context.newPage();
+            });
 
             await Promise.allSettled(
                 contexts.map(async (context) => {
@@ -72,7 +61,7 @@ export const test = base.extend<{}, WorkerFixtureOptions>({
                 })
             );
         },
-        { scope: "worker" }
+        { scope: "test" }
     ]
 });
 

@@ -30,13 +30,9 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
-import {
-    addAdditionalMiddlewares,
-    addCustomSagas,
-    addWrapper,
-    combineFeatures,
-    setConfigured
-} from "@com.mgmtp.a12.client/client-core";
+import { pipe } from "fp-ts/lib/function.js";
+
+import { addAdditionalMiddlewares, addCustomSagas, addWrapper, setConfigured } from "@com.mgmtp.a12.client/client-core";
 import type { A12ApplicationConfig, RequireFeatures } from "@com.mgmtp.a12.client/client-core";
 
 import { KeycloakBarrier } from "../app/KeycloakBarrier";
@@ -55,5 +51,5 @@ export const addKeycloakSagas = <T extends ApplicationWithKeycloakConfig>(cfg: T
 
 export const withKeycloak = <T extends ApplicationWithKeycloakConfig>(cfg: T) =>
     setConfigured<T, "keycloak">("keycloak")(
-        combineFeatures(addKeycloakMiddlewares, addKeycloakSagas, addWrapper(KeycloakBarrier))(cfg)
+        pipe(cfg, addKeycloakMiddlewares, addKeycloakSagas, addWrapper(KeycloakBarrier))
     );

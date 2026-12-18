@@ -42,6 +42,10 @@ export const en_US: LocalizationKeyTreeType = {
                     logoutButton: "Logout"
                 }
             }
+        },
+        profile: {
+            open: "Profile",
+            title: "Profile"
         }
     },
     locale: {

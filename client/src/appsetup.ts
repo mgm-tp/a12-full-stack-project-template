@@ -30,6 +30,8 @@
  * LEGALLY INVALID. SEE THE RESPECTIVE LICENSE TEXT FOR DETAILS.
  */
 
+import { pipe } from "fp-ts/lib/function.js";
+
 import {
     createA12ApplicationSetup,
     addCustomSagas,
@@ -39,8 +41,7 @@ import {
     withModel,
     APPLICATION_MODEL_PLACEHOLDER,
     ModelActions,
-    type A12ApplicationConfig,
-    combineFeatures
+    type A12ApplicationConfig
 } from "@com.mgmtp.a12.client/client-core";
 import { withPlatformModelLoader } from "@com.mgmtp.a12.client/client-core/modelLoader";
 import { withDirtyHandling } from "@com.mgmtp.a12.client/client-core/dirtyHandling";
@@ -104,44 +105,33 @@ export function setup() {
         }
     };
 
-    // * Can use intermediate variable after A12C-3314 is done
-    const configured = combineFeatures(
-        combineFeatures(
-            // * Update after A12C-3313 is done
-            // Non-generic first step: a generic one leaves the feature guards (RequireFeatures) unresolved
-            (cfg: A12ApplicationConfig) => withModel(APPLICATION_MODEL_PLACEHOLDER)(cfg),
-            withDataServicesConfiguration,
-            withOverviewEngine,
-            withRelationshipFormEngine,
-            withCRUD,
-            withTreeEngine,
-            withContentEngine,
-            withPlatformModelLoader
-        ),
+    const withEngines = pipe(
+        initialConfig,
+        withModel(APPLICATION_MODEL_PLACEHOLDER),
+        withUaa,
+        withKeycloak,
+        withDataServicesConfiguration,
+        withOverviewEngine,
+        withRelationshipFormEngine,
+        withCRUD,
+        withTreeEngine,
+        withContentEngine,
+        withPrint,
+        withPlatformModelLoader
+    );
 
-        combineFeatures(
-            withPrint,
-            withLocalization,
-            withNotifications,
-            withUaa,
-            withKeycloak,
-            withDirtyHandling,
-            withDeepLinking
-        ),
+    const withExtensions = pipe(withEngines, withLocalization, withNotifications, withDirtyHandling, withDeepLinking);
 
-        combineFeatures(
-            addView("TreeEngine", enginesViewMap.TreeEngine),
-            addView("FormEngine", enginesViewMap.FormEngine),
-            addView("OverviewEngine", enginesViewMap.OverviewEngine),
-            addView("ContentEngine", enginesViewMap.ContentEngine),
-            addLayout("ApplicationFrame", { component: CustomApplicationFrameLayout })
-        ),
-
-        combineFeatures(
-            addAdditionalMiddlewares(registerModulesOnSetModelGraphMiddleware, unregisterModulesOnLogoutMiddleware),
-            addCustomSagas(LoadModelGraphSaga)
-        )
-    )(initialConfig);
+    const configured = pipe(
+        withExtensions,
+        addView("TreeEngine", enginesViewMap.TreeEngine),
+        addView("FormEngine", enginesViewMap.FormEngine),
+        addView("OverviewEngine", enginesViewMap.OverviewEngine),
+        addView("ContentEngine", enginesViewMap.ContentEngine),
+        addLayout("ApplicationFrame", { component: CustomApplicationFrameLayout }),
+        addAdditionalMiddlewares(registerModulesOnSetModelGraphMiddleware, unregisterModulesOnLogoutMiddleware),
+        addCustomSagas(LoadModelGraphSaga)
+    );
 
     const { store, initialActions, Component } = createA12ApplicationSetup(configured);
 

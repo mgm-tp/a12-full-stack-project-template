@@ -9,8 +9,8 @@
     "gradle": {
       "name": "Gradle",
       "superscript": "1",
-      "version": ">=9.1.0",
-      "note": ""
+      "version": ">=9.9.4",
+      "note": "Version 9.9.4 fixes Gradle critical vulnerability."
     },
     "node": {
       "name": "Node",

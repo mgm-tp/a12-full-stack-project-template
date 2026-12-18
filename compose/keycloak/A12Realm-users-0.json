@@ -19,7 +19,7 @@
       ],
       "disableableCredentialTypes": [],
       "requiredActions": [],
-      "realmRoles" : [ "admin" ],
+      "realmRoles" : [ "admin", "default-roles-a12realm" ],
       "notBefore": 0,
       "groups": []
     },
@@ -41,7 +41,7 @@
       ],
       "disableableCredentialTypes": [],
       "requiredActions": [],
-      "realmRoles" : [ "user" ],
+      "realmRoles" : [ "user", "default-roles-a12realm" ],
       "notBefore": 0,
       "groups": []
     },
@@ -63,7 +63,7 @@
       ],
       "disableableCredentialTypes": [],
       "requiredActions": [],
-      "realmRoles" : [ "user" ],
+      "realmRoles" : [ "user", "default-roles-a12realm" ],
       "notBefore": 0,
       "groups": []
     }

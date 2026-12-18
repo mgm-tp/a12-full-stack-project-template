@@ -1,10 +1,10 @@
 {
   "name": "@com.mgmtp.a12.projecttemplate/project-template",
-  "version": "202606.2.0",
+  "version": "202606.3.0",
   "description": "Project Template",
   "repository": {
     "type": "git",
-    "url": "<YOUR_REPO_URL>,"
+    "url": "<YOUR_REPO_URL>"
   },
   "publishConfig": {
     "registry": "<YOUR_PUBLISH_CONFIG_REGISTRY>"

@@ -48,7 +48,7 @@ services:
     image: ${SERVER_IMAGE}
     container_name: ${PROJECT_NAME}_server
     environment:
-      SPRING_PROFILES_ACTIVE: dev-env,dataservices-external_postgres
+      SPRING_PROFILES_ACTIVE: local-db-env
       SERVER_PORT: 8082
       SERVER_ADDRESS: 0.0.0.0
 
@@ -123,7 +123,7 @@ services:
     profiles:
       - server-init
     environment:
-      SPRING_PROFILES_ACTIVE: dev-env,dataservices-external_postgres
+      SPRING_PROFILES_ACTIVE: local-db-env
       SPRING_DATASOURCES_DATASERVICES_URL: jdbc:postgresql://postgres:5432/${DATASERVICES_DB}
       SPRING_DATASOURCES_DATASERVICES_USERNAME: ${DATASERVICES_USERNAME}
       SPRING_DATASOURCES_DATASERVICES_PASSWORD: ${DATASERVICES_PASSWORD}

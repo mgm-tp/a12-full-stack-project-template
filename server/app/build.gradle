@@ -78,6 +78,11 @@ dependencies {
     developmentOnly(a12Libs.dataservices.sme.workspace.support)
     implementation a12Libs.rmc.conversion
 
+    // Dataservices ships only amd64 embedded Postgres (Zonky) binaries, we are adding arm64 ones.
+    // Versions come from embedded-postgres-binaries-bom; Zonky picks the binary matching the host at runtime.
+    runtimeOnly 'io.zonky.test.postgres:embedded-postgres-binaries-linux-arm64v8'
+    runtimeOnly 'io.zonky.test.postgres:embedded-postgres-binaries-darwin-arm64v8'
+
     // A12 UAA
     implementation a12Libs.uaa.authorization.a12.extension
     implementation a12Libs.uaa.authorization.introspector

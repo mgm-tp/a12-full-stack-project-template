@@ -31,18 +31,21 @@
  */
 
 import { useSelector } from "react-redux";
-import type { ReactElement } from "react";
+import { type ReactElement, useCallback, useMemo, useRef } from "react";
 
 import { FrameViews } from "@com.mgmtp.a12.client/client-core";
 import { UaaSelectors, UserInfoHeader } from "@com.mgmtp.a12.uaa/uaa-authentication-client";
 
 import { RESOURCE_KEYS, useLocalizer } from "../localization";
 import ThemeChooser from "../components/ThemeChooser";
+import { ProfileButton } from "../profile/ProfileButton";
+import { ProfileModal } from "../profile/ProfileModal";
 
 /**
  * The ApplicationFrameLayout is used in the root region of the application and defines its base structure.
  *
- * This CustomApplicationFrameLayout uses the default layout and extends it by adding header items (LocaleChooser, UserInfoHeader).
+ * This CustomApplicationFrameLayout uses the default layout and extends it by adding header items (LocaleChooser, UserInfoHeader)
+ * and the user profile, which is opened from the user menu.
  *
  * @param props Check {@link ApplicationFrameLayoutProps} for all available properties to customize.
  * @return ReactElement The application layout.
@@ -51,27 +54,48 @@ export function CustomApplicationFrameLayout(props: FrameViews.ApplicationFrameL
     const localizer = useLocalizer();
     const roles = useSelector(UaaSelectors.roles)?.map((role) => role.name);
 
-    return (
-        <FrameViews.ApplicationFrameLayout
-            {...props}
-            permissions={roles}
-            additionalHeaderItems={[
-                ...(props.additionalHeaderItems ?? []),
-                {
-                    item: <ThemeChooser />,
-                    orientation: "rightSlots-left"
-                },
-                {
-                    item: (
-                        <UserInfoHeader
-                            mobileMode={false}
-                            loggedInAsLabel={localizer(RESOURCE_KEYS.application.header.userinfo.labels.loggedInAs)}
-                            logoutButtonLabel={localizer(RESOURCE_KEYS.application.header.userinfo.labels.logoutButton)}
-                        />
-                    ),
-                    orientation: "rightSlots-left"
+    // The user menu stays open on a click inside it; the profile button closes it with the handler of its PopUpMenu
+    const closeUserMenuRef = useRef<() => void>(undefined);
+    const userMenuStyles = useMemo(
+        () => ({
+            popUpMenu: {
+                close: (handler: () => void) => {
+                    closeUserMenuRef.current = handler;
                 }
-            ]}
-        />
+            }
+        }),
+        []
+    );
+    const closeUserMenu = useCallback(() => closeUserMenuRef.current?.(), []);
+
+    return (
+        <>
+            <FrameViews.ApplicationFrameLayout
+                {...props}
+                permissions={roles}
+                additionalHeaderItems={[
+                    ...(props.additionalHeaderItems ?? []),
+                    {
+                        item: <ThemeChooser />,
+                        orientation: "rightSlots-left"
+                    },
+                    {
+                        item: (
+                            <UserInfoHeader
+                                mobileMode={false}
+                                loggedInAsLabel={localizer(RESOURCE_KEYS.application.header.userinfo.labels.loggedInAs)}
+                                logoutButtonLabel={localizer(
+                                    RESOURCE_KEYS.application.header.userinfo.labels.logoutButton
+                                )}
+                                metaElement={<ProfileButton onOpen={closeUserMenu} />}
+                                additionalStyles={userMenuStyles}
+                            />
+                        ),
+                        orientation: "rightSlots-left"
+                    }
+                ]}
+            />
+            <ProfileModal />
+        </>
     );
 }

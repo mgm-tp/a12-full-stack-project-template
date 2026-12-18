@@ -61,6 +61,10 @@ export const RESOURCE_KEYS = {
                     logoutButton: ""
                 }
             }
+        },
+        profile: {
+            open: "",
+            title: ""
         }
     },
     locale: {

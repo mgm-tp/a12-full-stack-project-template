@@ -33,6 +33,7 @@
 import { useEffect } from "react";
 
 import { UaaClient } from "@com.mgmtp.a12.uaa/uaa-authentication-client";
+import { idpActionReturnUrl } from "@com.mgmtp.a12.uaa/uaa-profile-client";
 import { LoggerFactory } from "@com.mgmtp.a12.utils/utils-logging";
 
 import { isRedirectFromKeyCloak } from "./integration";
@@ -44,16 +45,22 @@ export function useOidcLogin(): void {
         const oidcClient = UaaClient.getOidcClient();
 
         const handleLoginCallback = async () => {
+            // Read before processLoginCallback, which dispatches loggedIn and lets the application change the address
+            const callbackUrl = globalThis.location.href;
+            let returnPath: string | undefined;
             try {
                 logger.info("UAA process for callback.");
                 oidcClient.initConnector();
-                await oidcClient.processLoginCallback();
+                const user = await oidcClient.processLoginCallback();
+                // The page the login or a Keycloak action (e.g. change password) started from, see login below
+                returnPath = idpActionReturnUrl(user.state, callbackUrl);
             } catch (error) {
                 logger.warn("Failed to process the Keycloak login callback, restarting the login.", error);
                 oidcClient.login();
             } finally {
-                const { origin, pathname } = new URL(globalThis.location.href);
-                globalThis.history.pushState("", "", origin + pathname);
+                const { origin, pathname } = new URL(callbackUrl);
+                // Replace, so that Back does not return to the callback URL
+                globalThis.history.replaceState(globalThis.history.state, "", returnPath ?? origin + pathname);
             }
         };
 
@@ -63,7 +70,9 @@ export function useOidcLogin(): void {
                     await handleLoginCallback();
                 } else {
                     logger.info("Start trigger UAA process for login.");
-                    oidcClient.login();
+                    // Keycloak returns to the callback URL, the application root; the state brings the user back to
+                    // this page, e.g. /profile after a reload
+                    oidcClient.login({ state: { returnUrl: globalThis.location.href } });
                 }
             } catch (error) {
                 logger.error("Unexpected error while initiating the oidc login.", error);

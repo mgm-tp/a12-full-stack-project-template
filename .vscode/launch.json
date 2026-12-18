@@ -63,6 +63,28 @@
             ],
             "cwd": "${workspaceFolder}/server/init",
             "projectName": "init"
+        },
+        {
+            "type": "java",
+            "name": "init app start (local-db, init-data)",
+            "request": "launch",
+            "mainClass": "com.mgmtp.a12.template.server.init.ProjectTemplateInitApplication",
+            "args": [
+                "--spring.profiles.active=local-db-env,init-data"
+            ],
+            "cwd": "${workspaceFolder}/server/init",
+            "projectName": "init"
+        },
+        {
+            "type": "java",
+            "name": "init app start (postgres-in-file, init-data)",
+            "request": "launch",
+            "mainClass": "com.mgmtp.a12.template.server.init.ProjectTemplateInitApplication",
+            "args": [
+                "--spring.profiles.active=dev-env,init-data"
+            ],
+            "cwd": "${workspaceFolder}/server/init",
+            "projectName": "init"
         }
     ]
 }

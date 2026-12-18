@@ -55,6 +55,11 @@ dependencies {
     // A12 dataservices distribution
     implementation a12Libs.dataservices.server.init.app
 
+    // Dataservices ships only amd64 embedded Postgres (Zonky) binaries, we are adding arm64 ones.
+    // Versions come from embedded-postgres-binaries-bom; Zonky picks the binary matching the host at runtime.
+    runtimeOnly 'io.zonky.test.postgres:embedded-postgres-binaries-linux-arm64v8'
+    runtimeOnly 'io.zonky.test.postgres:embedded-postgres-binaries-darwin-arm64v8'
+
     // Native BOMs
     implementation(platform(a12Libs.base.bom))
     implementation(platform(a12Libs.kernel.bom))

@@ -110,6 +110,19 @@ subprojects {
         }
     }
 
+    // Released images must be linux/amd64, they are built and pushed by Jenkins on amd64 agents.
+    // Images built on ARM hosts (e.g. Apple Silicon) are arm64-only. Run with -PallowArmImagePush to override.
+    def hostArch = System.getProperty('os.arch').toLowerCase()
+    def allowArmImagePush = project.hasProperty('allowArmImagePush')
+    tasks.withType(com.bmuschko.gradle.docker.tasks.image.DockerPushImage).configureEach {
+        doFirst {
+            if (hostArch in ['aarch64', 'arm64'] && !allowArmImagePush) {
+                throw new GradleException("Refusing to push an ${hostArch} image: release images are built and " +
+                    "pushed by Jenkins on amd64 agents. Pass -PallowArmImagePush to override.")
+            }
+        }
+    }
+
     ext.calculateShortTag = { String name -> "${rootProject.name}-${name}" }
     ext.calculateFullTag = { String name ->
         if (project.hasProperty("variant")) {
